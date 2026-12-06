@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Aria — Accessibility Auto-Fixer</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<header>
+  <h1>Aria <span class="sub">Accessibility Auto-Fixer</span></h1>
+  <p class="tagline">Scans HTML for WCAG 2.1-inspired issues, generates real fixes, and re-scans to verify them — real math for contrast, honest placeholders for everything else.</p>
+</header>
+
+<nav class="tabs">
+  <button class="tab-btn active" data-tab="scan">Scan &amp; fix</button>
+  <button class="tab-btn" data-tab="accuracy">Checker accuracy</button>
+  <button class="tab-btn" data-tab="how">How it works</button>
+</nav>
+
+<main>
+  <section id="tab-scan" class="tab-panel active">
+    <div class="card">
+      <h2>HTML to scan</h2>
+      <div class="controls">
+        <label>Sample: <select id="sampleSelect">
+          <option value="">(paste your own below)</option>
+        </select></label>
+        <button id="btnScan">Scan</button>
+        <button id="btnFix" class="secondary">Scan &amp; auto-fix</button>
+      </div>
+      <textarea id="htmlInput" rows="12" spellcheck="false"></textarea>
+    </div>
+
+    <div class="metric-row" id="scoreMetrics"></div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2>Issues found</h2>
+        <div id="issuesBefore"></div>
+      </div>
+      <div class="card">
+        <h2>After auto-fix</h2>
+        <div id="afterPanel"><p class="hint">Click "Scan &amp; auto-fix" to see the fixed HTML and remaining issues.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-accuracy" class="tab-panel">
+    <h2>Held-out accuracy on bundled sample pages</h2>
+    <p class="hint">Detection precision/recall against hand-labeled ground truth, and what fraction of claimed fixes actually resolve on re-scan.</p>
+    <div id="sweepOut">Loading…</div>
+  </section>
+
+  <section id="tab-how" class="tab-panel">
+    <h2>How it works</h2>
+    <ul>
+      <li><strong>Parsing</strong> uses a position-tracked wrapper around Python's stdlib <code>html.parser</code> — every element keeps its exact source byte offsets, so fixes are surgical string patches on the original text, never a full reserialization that could reformat untouched markup.</li>
+      <li><strong>Contrast checks and fixes use the real WCAG 2.1 relative-luminance formula</strong>, not an approximation — verified against the one pair with an exactly-derivable answer (pure black on white = 21.0) in the test suite. The auto-fix binary-searches for the nearest passing color and is verified to survive rounding to a real hex color.</li>
+      <li><strong>Only inline <code>style</code> colors are checked</strong> — there is no CSS cascade resolution and no real browser rendering (see Limitations in the README for why this isn't a full axe-core/Playwright pipeline).</li>
+      <li><strong>Fixes are honestly labeled.</strong> The contrast fix is mathematically verified. Alt-text, labels, titles and link text are placeholders that resolve the automated check but still need a human to write real content — the dashboard marks these "needs human review".</li>
+    </ul>
+  </section>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
